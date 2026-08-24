@@ -441,6 +441,9 @@ const SKUS=[
   {code:"24956",name:"Gansito 1p 50g MLA",bdjBatido:129.972,pzBandeja:144,linea:"PASTELERIA"},
   {code:"964421",name:"Gansito mayorista 30p",bdjBatido:623.867,pzBandeja:30,linea:"PASTELERIA"},
   {code:"504417",name:"Gansito 5p 200g Cajilla MLA",bdjBatido:120.748,pzBandeja:155,linea:"CAJILLA"},
+  {code:"973652",name:"Gansito Purple Idol 1p 50g MLA",bdjBatido:129.972,pzBandeja:144,linea:"PASTELERIA"},
+  {code:"973650",name:"Gansito Purple Idol mayorista 30p",bdjBatido:623.867,pzBandeja:30,linea:"PASTELERIA"},
+  {code:"973651",name:"Gansito Purple Idol 5p 200g Cajilla MLA",bdjBatido:120.748,pzBandeja:155,linea:"CAJILLA"},
   {code:"21029",name:"Mankeke 25g 24p MLA",bdjBatido:768.167,pzBandeja:24,linea:"PASTELERIA"},
   {code:"4620",name:"Mankeke 2p 50g MLA",bdjBatido:88.635,pzBandeja:208,linea:"PASTELERIA"},
   {code:"964669",name:"Mankeke 3p 90g BOLSA MLA",bdjBatido:79.81,pzBandeja:231,linea:"PASTELERIA"},
@@ -690,7 +693,19 @@ async function loadWeekData(){
     .order("created_at",{ascending:false});
   logsCache = logData || [];
   refreshSupervisor();
+  syncPedidoInputs();
   if(document.getElementById("tab-registros").classList.contains("active")) renderLogs();
+}
+// ── Refresca los inputs de "Pedido" desde pedidosCache (por semana) ──
+// Evita que al cambiar de semana queden en pantalla los valores de la semana anterior.
+// No toca el input que se está editando en ese momento (para no interferir al tipear).
+function syncPedidoInputs(){
+  const active = document.activeElement;
+  SKUS.forEach((sku,i)=>{
+    const el = document.getElementById(`ped-${i}`);
+    if(!el || el===active) return;
+    el.value = pedidosCache[sku.code] || "";
+  });
 }
 // ── COLOR POR FAMILIA DE PRODUCTO ──
 function familyColor(name){
@@ -699,6 +714,7 @@ function familyColor(name){
   if(n.includes("peach idol")) return "#F8CDDD";       // rosado
   if(n.includes("triple chocolate")) return "#E3D1BE";   // café claro
   if(n.includes("cookies and cream")) return "#EFE3F5";  // pastel
+  if(n.includes("purple idol")) return "#E4D4F4";       // violeta — purple idol
   if(n.includes("gansito")) return "#FFE0C2";            // naranjo
   if(n.includes("mankeke")) return "#FAD4D4";            // rojo
   if(n.includes("rayita"))  return "#E4E6EA";            // gris
